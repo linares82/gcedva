@@ -21,13 +21,21 @@
                        <label for="caja_concepto_id-field">Concepto: </label> {{ isset($devolucionesCaja) ? $devolucionesCaja->cajaConcepto->name : $caja->cajaLn->cajaConcepto->name }}
                        {!! Form::hidden("caja_concepto_id", isset($devolucionesCaja) ? $devolucionesCaja->caja_concepto_id : $caja->cajaLn->caja_concepto_id, array("class" => "form-control", "id" => "caja_concepto_id-field")) !!}
                     </div>
+                    
+                    <div class="form-group col-md-4 ">
+                       <label for="porcentaje-field">Total de Caja: {{ isset($caja) ? number_format((float) $caja->total, 2, '.', '') : number_format((float) $devolucionesCaja->monto, 2, '.', '') }}</label>
+                    </div>
+                    
+                    @permission('devolucionesCajas.procentaje')
                     <div class="form-group col-md-4 @if($errors->has('porcentaje')) has-error @endif">
-                       <label for="porcentaje-field">Porcentaje(expesion en decimales 0.10)</label>
-                       {!! Form::text("porcentaje", null, array("class" => "form-control", "id" => "porcentaje-field")) !!}
+                       <label for="porcentaje-field">Porcentaje (expesion en decimales 0.10)</label>
+                       <!--Form::text("porcentaje", null, array("class" => "form-control", "id" => "porcentaje-field")) -->
+                       {!! Form::select("porcentaje", array('1'=>'100%','0.70'=>'70%'), null, array("class" => "form-control", "id" => "porcentaje-field")) !!}
                        @if($errors->has("porcentaje"))
                         <span class="help-block">{{ $errors->first("porcentaje") }}</span>
                        @endif
                     </div>
+                    @endpermission
                     <div class="form-group col-md-4 @if($errors->has('motivos_dev_caja_id')) has-error @endif">
                        <label for="motivos_dev_caja_id-field">Motivo</label>
                        {!! Form::select("motivos_dev_caja_id", $list["MotivosDevCaja"], null, array("class" => "form-control", "id" => "motivos_dev_caja_id-field")) !!}

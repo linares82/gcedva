@@ -294,6 +294,8 @@
                     <div class="form-group col-md-4">
                         <div class='text-center'>
                             @php
+                                $revision_pagos=$caja->pagos->where('bnd_pagado', 0)->count();
+
                                 $referencia="";
                                 $adeudo_pago_online=\App\AdeudoPagoOnLine::where('caja_id',$caja->id)
 				                ->whereNotNull('peticion_multipago_id')
@@ -474,13 +476,20 @@
                                 <td>
                                     
                                     @if(isset($caja) and $caja->st_caja_id==0)
+                                    @php
+                                        
+                                        //dd($revision_pagos);
+                                    @endphp
+                                    @if($revision_pagos>=1)
+                                    
                                     @permission('cajaLns.destroy')
-                                    @if($referencia=="")
+                                    
                                     {!! Form::model($linea, array('route' => array('cajaLns.destroy', $linea->id),'method' => 'delete', 'style' => 'display: inline;', 'onsubmit'=> "if(confirm('Ã‚Â¿Borrar? Ã‚Â¿Esta seguro?')) { return true } else {return false };")) !!}
                                     <button type="submit" class="btn btn-xs btn-danger" data-toggle="tooltip" title="Eliminar"><i class="glyphicon glyphicon-trash"></i></button>
                                     {!! Form::close() !!}
-                                    @endif
+                                    
                                     @endpermission
+                                    @endif
                                     @endif
                                 </td>
                                 

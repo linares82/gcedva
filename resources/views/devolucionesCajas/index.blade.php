@@ -251,7 +251,7 @@
                             <tr>
                                 <td><a href="{{ route('devolucionesCajas.show', $devolucionesCaja->id) }}">{{$devolucionesCaja->id}}</a></td>
                                 <td>
-                                    <a href="{{ route('cajas.show', $devolucionesCaja->caja_id) }}" target="_blank">
+                                    <a href="{{ url('cajas/caja?plantel=' . $devolucionesCaja->caja->plantel_id."&consecutivo=".$devolucionesCaja->caja->consecutivo) }}" target="_blank">
                                     {{$devolucionesCaja->caja->consecutivo}} 
                                     </a>
                                     ({{ number_format((float) $devolucionesCaja->caja->total, 2, '.', '') }})

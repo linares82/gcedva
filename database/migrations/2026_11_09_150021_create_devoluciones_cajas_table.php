@@ -18,7 +18,7 @@ class CreateDevolucionesCajasTable extends Migration
 			$table->integer('caja_id')->unsigned()->nullable();
 			$table->integer('cliente_id')->unsigned()->nullable();
 			$table->integer('plantel_id')->unsigned()->nullable();
-			$table->float('monto');
+			$table->float('monto', 10, 2)->nullable();
 			$table->integer('caja_concepto_id')->unsigned()->nullable();
 			$table->integer('grado_id')->unsigned()->nullable();
 			$table->integer('motivos_dev_caja_id')->unsigned()->nullable();

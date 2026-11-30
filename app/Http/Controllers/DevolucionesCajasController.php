@@ -49,7 +49,7 @@ class DevolucionesCajasController extends Controller
 
 		$input = $request->all();
 		$caja = Caja::find($input['caja_id']);
-		$input['monto'] = $input['porcentaje'] * $caja->total;
+
 		$input['usu_alta_id'] = Auth::user()->id;
 		$input['usu_mod_id'] = Auth::user()->id;
 		$input['st_dev_caja_id'] = 1;
@@ -82,7 +82,8 @@ class DevolucionesCajasController extends Controller
 	public function edit($id, DevolucionesCaja $devolucionesCaja)
 	{
 		$devolucionesCaja = $devolucionesCaja->find($id);
-		return view('devolucionesCajas.edit', compact('devolucionesCaja'))
+		$caja = $devolucionesCaja->caja;
+		return view('devolucionesCajas.edit', compact('devolucionesCaja', 'caja'))
 			->with('list', DevolucionesCaja::getListFromAllRelationApps());
 	}
 
