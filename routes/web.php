@@ -16711,5 +16711,6 @@ Route::prefix('/devolucionesCajas')
         Route::post('/edit/{id}', 'DevolucionesCajasController@update')->name('update')->middleware('permission:devolucionesCajas.update');
         Route::get('/delete/{id}', 'DevolucionesCajasController@destroy')->name('destroy')->middleware('permission:devolucionesCajas.destroy');
         Route::get('/aprobar/{id}', 'DevolucionesCajasController@aprobar')->name('aprobar')->middleware('permission:devolucionesCajas.aprobar');
-        Route::get('/rechazar/{id}', 'DevolucionesCajasController@rechazar')->name('rechazar')->middleware('permission:devolucionesCajas.rechazar');
+        Route::get('/rptDevoluciones', 'DevolucionesCajasController@rptDevoluciones')->name('rptDevoluciones')->middleware('permission:devolucionesCajas.rptDevoluciones');
+        Route::post('/rptDevolucionesR', 'DevolucionesCajasController@rptDevolucionesR')->name('rptDevolucionesR')->middleware('permission:devolucionesCajas.rptDevoluciones');
     });
