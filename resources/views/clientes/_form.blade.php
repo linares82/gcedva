@@ -1349,7 +1349,7 @@
                     Periodo
                 </td>
                 <td>F. Inscripcion</td>
-                <td>Periodo Lectivo</td><td>Matricula</td><td>Control</td><td>Estatus</td><td></td>
+                <td>Periodo Lectivo</td><td></td><td>Control</td><td>Estatus</td><td></td>
                 </thead>
                 <tbody>
 
@@ -1362,7 +1362,7 @@
                         <td>{{optional($i)->periodo_estudio_id}}-{{optional($i->periodo_estudio)->name}}</td>
                         <td>{{$i->fec_inscripcion}}</td>
                         <td>{{optional($i->lectivo)->name}}</td>
-                        <td>{{$i->matricula}}</td>
+                        <td></td>
                         <td>{{$i->control}}</td>
                         <td>{{$i->stInscripcion->name}}</td>
                         <td>
@@ -2272,9 +2272,13 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
             $('#cliente_id-crear').val($(this).data('cliente_id')).change();
             $('#cliente-crear').val($(this).data('cliente_nombre')).change();
             $('#plantel_id-crear').val($(this).data('plantel'));
+            
             $('#especialidad_id-crear').val($(this).data('especialidad'));
+            
             $('#nivel_id-crear').val($(this).data('nivel'));
+            
             $('#grado_id-crear').val($(this).data('grado'));
+            
             $('#turno_id-crear').val($(this).data('turno')).change();
             $('#combinacion_cliente_id-crear').val($(this).data('combinacion')).change();
             
@@ -2285,10 +2289,20 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
             $('#nivel_id-crear').change();
             $('#grado_id-crear').change();
             
+            @permission('clientes.NoEditCombinacion')
+            $('#plantel_id-crear option:not(:selected)').attr('disabled',true);
+            setTimeout(() => {
+                $('#especialidad_id-crear option:not(:selected)').attr('disabled',true);
+            }, 2500);
+            setTimeout(() => {
+                $('#nivel_id-crear option:not(:selected)').attr('disabled',true);
+            }, 2500);
+            setTimeout(() => {
+                $('#grado_id-crear option:not(:selected)').attr('disabled',true);
+            }, 2500);
+            @endpermission
+            
         }
-        
-
-        
         
     });
     
@@ -2309,7 +2323,7 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
                 'periodo_estudio_id': $('#periodo_estudio_id-crear option:selected').val(),
                 'turno_id': $('#turno_id-crear option:selected').val(),
                 'fec_inscripcion': $('#fec_inscripcion-crear').val(),
-                'matricula': $('#matricula-crear').val(),
+                //'matricula': $('#matricula-crear').val(),
                 'combinacion_cliente_id': $('#combinacion_cliente_id-crear').val(),
             },
             beforeSend : function(){$("#loading3").show(); },
@@ -2338,7 +2352,7 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
         $('#periodo_estudio_id-editar').val($(this).data('periodo_estudio')).change();
         $('#turno_id-editar').val($(this).data('turno'));
         $('#fec_inscripcion-editar').val($(this).data('fec_inscripcion'));
-        $('#matricula-editar').val($(this).data('matricula'));
+        //$('#matricula-editar').val($(this).data('matricula'));
         $('#st_inscripcion_id-editar').val($(this).data('st_inscripcion')).change();
         
         $('#editarInscripcionModal').modal('show');
@@ -2349,6 +2363,19 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
         $('#nivel_id-editar').change();
         $('#grado_id-editar').change();
         $('#turno_id-editar').change();
+
+        @permission('clientes.NoEditCombinacion')
+            $('#plantel_id-editar option:not(:selected)').attr('disabled',true);
+            setTimeout(() => {
+                $('#especialidad_id-editar option:not(:selected)').attr('disabled',true);
+            }, 2500);
+            setTimeout(() => {
+                $('#nivel_id-editar option:not(:selected)').attr('disabled',true);
+            }, 2500);
+            setTimeout(() => {
+                $('#grado_id-editar option:not(:selected)').attr('disabled',true);
+            }, 2500);
+        @endpermission
     });
     
     $('.modal-footer').on('click', '#inscripcion-editar', function() {
@@ -2963,6 +2990,7 @@ $r = DB::table('params')->where('llave', 'st_cliente_final')->first();
                                 //$example.select2();
                                 }
                         });
+                        
                         }
                         
                         function getCmbGradoEditar(){

@@ -59,7 +59,7 @@
                             <div class="row"></div>
                                 <div class="form-group col-md-6 @if($errors->has('cliente_id')) has-error @endif">
                                     <label for="cliente_id-field">Id Alumno</label> 
-                                    {!! Form::text("cliente_id", null, array("class" => "form-control input-sm", "id" => "cliente_id-crear")) !!}
+                                    {!! Form::text("cliente_id", null, array("class" => "form-control input-sm", "id" => "cliente_id-crear", 'readonly'=>true)) !!}
                                     {!! Form::hidden("combinacion_cliente_id", null, array("class" => "form-control input-sm", "id" => "combinacion_cliente_id-crear")) !!}
                                     @if($errors->has("cliente_id"))
                                      <span class="help-block">{{ $errors->first("cliente_id") }}</span>
@@ -68,7 +68,7 @@
                                  <div class="form-group col-md-6 @if($errors->has('cliente_id')) has-error @endif">
                                     <label for="cliente_id-field">Nombre Alumno</label> 
                                     
-                                    {!! Form::text("cliente", null, array("class" => "form-control input-sm", "id" => "cliente-crear")) !!}
+                                    {!! Form::text("cliente", null, array("class" => "form-control input-sm", "id" => "cliente-crear", 'readonly'=>true)) !!}
                                     @if($errors->has("cliente_id"))
                                      <span class="help-block">{{ $errors->first("cliente_id") }}</span>
                                     @endif
@@ -76,7 +76,7 @@
                             <div class="row"></div>
                     <div class="form-group col-md-6 @if($errors->has('plantel_id')) has-error @endif">
                     <label for="plantel_id-crear">Plantel</label>
-                    {!! Form::select("plantel_id", $list3["Plantel"], null, array("class" => "form-control select_seguridad", "id" => "plantel_id-crear", 'readonly'=>'readonly')) !!}
+                    {!! Form::select("plantel_id", $list3["Plantel"], null, array("class" => "form-control select_seguridad", "id" => "plantel_id-crear")) !!}
                     @if($errors->has("plantel_id"))
                         <span class="help-block">{{ $errors->first("plantel_id") }}</span>
                     @endif
@@ -147,13 +147,7 @@
                        @endif
                     </div>
                     
-                    <div class="form-group col-md-6 @if($errors->has('matricula')) has-error @endif">
-                       <label for="matricula-crear">Matricula</label>
-                       {!! Form::text("matricula", null, array("class" => "form-control input-sm", "id" => "matricula-crear")) !!}
-                       @if($errors->has("matricula"))
-                        <span class="help-block">{{ $errors->first("matricula") }}</span>
-                       @endif
-                    </div>
+                    
                             <div class="row"></div>
                         </div> 
                     </form>
@@ -306,3 +300,17 @@
     </div>
 
 @endsection
+
+@push('scripts')
+  
+  <script type="text/javascript">
+    
+    $(document).ready(function() {
+   
+        $('#plantel_id-crear option:not(:selected)').attr('disabled',true);
+        $('#especialidad_id-crear option:not(:selected)').attr('disabled',true);
+        $('#nivel_id-crear option:not(:selected)').attr('disabled',true);
+        $('#grado_id-crear option:not(:selected)').attr('disabled',true);
+    })
+    
+@endpush

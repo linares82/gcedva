@@ -189,6 +189,53 @@ class GruposController extends Controller
 		}
 	}
 
+	public function getCmbGrupoXCombinacion(Request $request)
+	{
+		if ($request->ajax()) {
+			//dd($request->get('plantel_id'));
+			$plantel = $request->get('plantel_id');
+			$especialidad = $request->get('especialidad_id');
+			$nivel = $request->get('nivel_id');
+			$grado = $request->get('grado_id');
+			$grupo = $request->get('grupo_id');
+			$final = array();
+			$r = DB::table('grupos as g')
+				->select('g.id', 'g.name', 'g.bnd_activo')
+				->join('grupo_periodo_estudios as gpe', 'gpe.grupo_id', '=', 'g.id')
+				->join('periodo_estudios as pe', 'pe.id', '=', 'gpe.periodo_estudio_id')
+				->where('g.plantel_id', $plantel)
+				->where('pe.especialidad_id', $especialidad)
+				->where('pe.nivel_id', $nivel)
+				->where('pe.grado_id', '=', $grado)
+				->whereNull('g.deleted_at')
+				->where('g.id', '>', '0')
+				->get();
+			//dd($r);
+			if (isset($grupo) and $grupo <> 0) {
+				foreach ($r as $r1) {
+					if ($r1->id == $grupo) {
+						array_push($final, array(
+							'id' => $r1->id,
+							'name' => "-" . $r1->id . "- " . $r1->name,
+							'selectec' => 'Selected',
+							'bnd_activo' => $r1->bnd_activo
+						));
+					} else {
+						array_push($final, array(
+							'id' => $r1->id,
+							'name' => "-" . $r1->id . "- " . $r1->name,
+							'selectec' => '',
+							'bnd_activo' => $r1->bnd_activo
+						));
+					}
+				}
+				return $final;
+			} else {
+				return $r;
+			}
+		}
+	}
+
 	public function getDisponibles(Request $request)
 	{
 		$r = DB::table('grupos as g')->find($request->input('grupo_id'));

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Adeudo;
+use App\CajaConcepto;
+use App\CombinacionCliente;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\createPlanPagoLn;
 use App\Http\Requests\updatePlanPagoLn;
-use App\Adeudo;
 use App\PlanPago;
 use App\PlanPagoLn;
 use App\ReglaRecargo;
@@ -257,6 +259,7 @@ class PlanPagoLnsController extends Controller
         }
     }
 
+    /*	
     public function extenderEdicion(Request $request)
     {
         $datos = $request->all();
@@ -279,7 +282,73 @@ class PlanPagoLnsController extends Controller
         $reglaRecargo = ReglaRecargo::pluck('name', 'id');
 
         return view('planPagos.show', compact('planPago', 'reglaRecargo'))->with('list', PlanPagoLn::getListFromAllRelationApps());
+    }*/
+
+    public function extenderEdicion(Request $request)
+    {
+        $datos = $request->all();
+
+        $linea = PlanPagoLn::find($datos['linea']);
+        $adeudos = Adeudo::where('plan_pago_ln_id', $datos['linea'])
+            ->where('pagado_bnd', '<>', 1)
+            ->whereNull('deleted_at')
+            ->get();
+        //dd($adeudos);
+        //Solo se editan los registros de adeudos que ya existen 
+        if (count($adeudos) > 0) {
+            foreach ($adeudos as $adeudo) {
+                $adeudo->monto = $linea->monto;
+                $adeudo->fecha_pago = $linea->fecha_pago;
+                $adeudo->save();
+            }
+        }
+        //Se crean las lineas de adeudos que no existan
+        $planPago = $linea->planPago;
+        $combinaciones = CombinacionCliente::select('combinacion_clientes.*')
+            ->join('clientes as c', 'c.id', 'combinacion_clientes.cliente_id')
+            ->where('plan_pago_id', $planPago->id)
+            ->where('c.st_cliente_id', '<>', 3)
+            ->where('cuenta_ticket_pago', '>=', 1)
+            ->get();
+
+        foreach ($combinaciones as $combinacion) {
+            $existe_linea = $combinacion
+                ->adeudos()
+                ->where('plan_pago_ln_id', $linea->id)
+                ->count();
+            //dd($combinacion);
+
+            if ($existe_linea == 0) {
+                //dd($combinacion);
+                $registro['cliente_id'] = $combinacion->cliente_id;
+                $registro['caja_id'] = 0;
+                $registro['combinacion_cliente_id'] = $combinacion->id;
+                $registro['caja_concepto_id'] = $linea->caja_concepto_id;
+                $registro['cuenta_contable_id'] = $linea->cuenta_contable_id;
+                $registro['cuenta_recargo_id'] = $linea->cuenta_recargo_id;
+                $registro['fecha_pago'] = $linea->fecha_pago;
+                $registro['monto'] = $linea->monto;
+                $registro['inicial_bnd'] = $linea->inicial_bnd;
+                $registro['pagado_bnd'] = 0;
+                $registro['plan_pago_ln_id'] = $linea->id;
+                $registro['usu_alta_id'] = Auth::user()->id;
+                $registro['usu_mod_id'] = Auth::user()->id;
+
+                Adeudo::create($registro);
+            }
+            //dd("primer adedudo creado");
+        }
+
+        //dd('fil');
+        $planPago = $linea->planPago;
+        //dd($planPago);
+        //dd($planPago->lineas->toArray());
+        $reglaRecargo = ReglaRecargo::pluck('name', 'id');
+        $conceptos = CajaConcepto::where('bnd_editar_plan_pagos', 1)->pluck('name', 'id');
+
+        return view('planPagos.show', compact('planPago', 'reglaRecargo', 'conceptos'))->with('list', PlanPagoLn::getListFromAllRelationApps());
     }
+
 
 
     public function editMontoLineas(Request $request)

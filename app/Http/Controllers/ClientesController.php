@@ -4458,4 +4458,114 @@ class ClientesController extends Controller
 
         return view('clientes.reportes.cambiosMatriculaR', compact('resultados'));
     }
+
+    public function descargarDocumentos()
+    {
+        $empleado = Empleado::where('user_id', Auth::user()->id)->first();
+        $planteles = $empleado->plantels->pluck('razon', 'id');
+        //$stClientes=StCliente::pluck('name','id');
+        $stSeguimientos = StSeguimiento::pluck('name', 'id');
+        $cmbDocs = DocAlumno::select(DB::raw('concat(name,"-",if(doc_obligatorio=1,"Obligatorio","Opcional")) as name, id'))
+            ->pluck('name', 'id');
+        return view('clientes.reportes.descargarDocumentos', compact('planteles', 'stSeguimientos', 'cmbDocs'))
+            ->with('list', Inscripcion::getListFromAllRelationApps());
+    }
+
+    public function descargarDocumentosR(Request $request)
+    {
+        $datos = $request->all();
+
+        //dd($datos);
+        $documentos_recibidos = array();
+        //$documentos_obligatorios = DocAlumno::where('doc_obligatorio', 1)->get();
+        $clientes = Cliente::select(
+            'clientes.id',
+            'clientes.nombre',
+            'clientes.nombre2',
+            'clientes.ape_paterno',
+            'clientes.ape_materno',
+            'clientes.bnd_doc_oblig_entregados as doc_recibidos',
+            'stc.name as estatus_cliente',
+            'sts.name as estatus_seguimiento',
+            'p.razon as plantel',
+            'clientes.matricula'
+        )
+            ->join('st_clientes as stc', 'stc.id', '=', 'clientes.st_cliente_id')
+            ->join('seguimientos as s', 's.cliente_id', '=', 'clientes.id')
+            ->join('st_seguimientos as sts', 'sts.id', '=', 's.st_seguimiento_id')
+            ->join('plantels as p', 'p.id', 'clientes.plantel_id')
+            ->join('inscripcions as i', 'i.cliente_id', '=', 'clientes.id')
+            ->whereNotNull('clientes.matricula')
+            ->where('clientes.matricula', '<>', " ")
+            ->where('clientes.plantel_id', $datos['plantel_f'])
+            ->whereNull('i.deleted_at')
+            ->where('i.especialidad_id', $datos['especialidad_id'])
+            ->where('i.nivel_id', $datos['nivel_id'])
+            ->where('i.grado_id', $datos['grado_id'])
+            ->where('i.lectivo_id', $datos['lectivo_id'])
+            ->where('i.grupo_id', $datos['grupo_id'])
+            ->groupBy(
+                'clientes.id',
+                'clientes.nombre',
+                'clientes.nombre2',
+                'clientes.ape_paterno',
+                'clientes.ape_materno',
+                'estatus_cliente',
+                'estatus_seguimiento'
+            )
+            ->get();
+
+        $total_documentos = array();
+
+        foreach ($clientes as $cliente) {
+            //if (substr($cliente->matricula, 0, 4) == $datos['inicio_matricula']) {
+            $docsPorCliente = PivotDocCliente::select('da.name as documento', 'pivot_doc_clientes.*')
+                ->join('doc_alumnos as da', 'da.id', 'pivot_doc_clientes.doc_alumno_id')
+                ->where('cliente_id', $cliente->id)
+                ->whereNull('pivot_doc_clientes.deleted_at')
+                ->whereNotNull('pivot_doc_clientes.archivo')
+                ->whereIn('da.id', $datos['documentos_f'])
+                ->get();
+            $totalDocsPorCliente = PivotDocCliente::select('doc_alumno_id')
+                ->join('doc_alumnos as da', 'da.id', 'pivot_doc_clientes.doc_alumno_id')
+                ->whereNull('pivot_doc_clientes.deleted_at')
+                ->whereNotNull('pivot_doc_clientes.archivo')
+                ->where('cliente_id', $cliente->id)
+                ->whereIn('da.id', $datos['documentos_f'])
+                ->count();
+            if ($totalDocsPorCliente == 0) {
+                array_push($documentos_recibidos, array(
+                    'cliente' => $cliente->id,
+                    'matricula' => $cliente->matricula,
+                    'nombre' => $cliente->nombre . ' ' . $cliente->nombre2 . ' ' . $cliente->ape_paterno . ' ' . $cliente->ape_materno,
+                    'total_documentos' => 0,
+                    'documentos' => array(),
+                    'estatus_cliente' => $cliente->estatus_cliente,
+                    'estatus_seguimiento' => $cliente->estatus_seguimiento,
+                    'plantel' => $cliente->plantel,
+                    'doc_recibidos' => $cliente->doc_recibidos
+                ));
+            } else {
+                //dd($docsPorCliente->toArray());
+                array_push($documentos_recibidos, array(
+                    'cliente' => $cliente->id,
+                    'matricula' => $cliente->matricula,
+                    'nombre' => $cliente->nombre . ' ' . $cliente->nombre2 . ' ' . $cliente->ape_paterno . ' ' . $cliente->ape_materno,
+                    'total_documentos' => $totalDocsPorCliente,
+                    'documentos' => $docsPorCliente->toArray(),
+                    'estatus_cliente' => $cliente->estatus_cliente,
+                    'estatus_seguimiento' => $cliente->estatus_seguimiento,
+                    'plantel' => $cliente->plantel,
+                    'doc_recibidos' => $cliente->doc_recibidos
+                ));
+            }
+            //}
+        }
+        //dd($documentos_recibidos);
+        //dd($documentos_faltantes);
+        //return view('clientes.reportes.listaDocumentosR', compact('documentos_faltantes'));
+        return view('clientes.reportes.descargarDocumentosR', compact('documentos_recibidos', 'datos'));
+    }
+
+    public function descargaMasivaDocs(Request $request) {}
 }

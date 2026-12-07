@@ -1590,6 +1590,30 @@ Route::post(
         'uses' => 'ClientesController@documentosRecibidosR'
     )
 )->middleware('auth');
+Route::get(
+    '/clientes/descargarDocumentos/',
+    array(
+        'as' => 'clientes.descargarDocumentos',
+        'middleware' => 'permission:clientes.descargarDocumentos',
+        'uses' => 'ClientesController@descargarDocumentos'
+    )
+)->middleware('auth');
+Route::post(
+    '/clientes/descargarDocumentosR/',
+    array(
+        'as' => 'clientes.descargarDocumentosR',
+        'middleware' => 'permission:clientes.descargarDocumentos',
+        'uses' => 'ClientesController@descargarDocumentosR'
+    )
+)->middleware('auth');
+Route::post(
+    '/clientes/descargarMasivaDocs/',
+    array(
+        'as' => 'clientes.descargaMasivaDocs',
+        'middleware' => 'permission:clientes.descargarDocumentos',
+        'uses' => 'ClientesController@descargaMasivaDocs'
+    )
+)->middleware('auth');
 Route::post(
     '/clientes/docRecibidosManual/',
     array(
@@ -4902,6 +4926,14 @@ Route::get(
         'as' => 'grupos.getCmbGrupo',
         //'middleware' => 'permission:salons.getCmbSalon',
         'uses' => 'GruposController@getCmbGrupo'
+    )
+)->middleware('auth');
+Route::get(
+    '/grupos/getCmbGrupoXCombinacion',
+    array(
+        'as' => 'grupos.getCmbGrupoXCombinacion',
+        //'middleware' => 'permission:salons.getCmbSalon',
+        'uses' => 'GruposController@getCmbGrupoXCombinacion'
     )
 )->middleware('auth');
 Route::get(

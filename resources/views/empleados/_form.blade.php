@@ -610,6 +610,7 @@ $(document).ready(function() {
       @permission('empleados.desbloqueoCurp')
       $("#btnDesbloqueoCurp").click(function(event) {
         $('#curp-field').attr('readonly', false);
+        $('#curp-field').val("");
         $('#fec_curp_validacion-field').val("");
       });
       @endpermission

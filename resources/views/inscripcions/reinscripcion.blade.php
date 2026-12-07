@@ -169,6 +169,7 @@
                     </div>
                 </div>
                 <div class="box-body">
+                        @permission('revisar si se usan o no estos campos')
                         <div class="form-group col-md-1 @if($errors->has('activar')) has-error @endif">
                             <label for="Activar-field">Activar</label>
                             {!! Form::checkbox("activar", 1, null, [ "id" => "activar-field", 'class'=>'minimal']) !!}
@@ -201,6 +202,7 @@
                             <span class="help-block">{{ $errors->first("grado_id") }}</span>
                         @endif
                         </div>
+                        @endpermission
                     <div class="row"></div>
                     <hr>
                         <div class="form-group col-md-4 @if($errors->has('grupo_to')) has-error @endif">
@@ -396,9 +398,16 @@
           //var $example = $("#especialidad_id-field").select2();
           var a= $('#frm_academica').serialize();
               $.ajax({
-                  url: '{{ route("grupos.getCmbGrupo") }}',
+                  url: '{{ route("grupos.getCmbGrupoXCombinacion") }}', //antes era grupos.getCmbGrupo
                   type: 'GET',
-                  data: "plantel_id=" + $('#plantel_id-field option:selected').val() + "&grupo_id=" + $('#grupo_id-field option:selected').val() + "",
+                  data:{
+                    //"plantel_id=" + $('#plantel_id-field option:selected').val() + "&grupo_id=" + $('#grupo_to-field option:selected').val() + "",
+                    'plantel_id': $('#plantel_id-field option:selected').val(),
+                    'especialidad_id': $('#especialidad_id-field option:selected').val(),
+                    'nivel_id': $('#nivel_id-field option:selected').val(),
+                    'grado_id': $('#grado_id-field option:selected').val(),
+                    'grupo_id': $('#grupo_to-field option:selected').val(),
+                  },
                   dataType: 'json',
                   beforeSend : function(){$("#loading13").show();},
                   complete : function(){$("#loading13").hide();},
@@ -424,9 +433,16 @@
           //var $example = $("#especialidad_id-field").select2();
           var a= $('#frm_academica').serialize();
               $.ajax({
-                  url: '{{ route("grupos.getCmbGrupo") }}',
+                  url: '{{ route("grupos.getCmbGrupoXCombinacion") }}',
                   type: 'GET',
-                  data: "plantel_id=" + $('#plantel_id-field option:selected').val() + "&grupo_id=" + $('#grupo_to-field option:selected').val() + "",
+                  data:{
+                    //"plantel_id=" + $('#plantel_id-field option:selected').val() + "&grupo_id=" + $('#grupo_to-field option:selected').val() + "",
+                    'plantel_id': $('#plantel_id-field option:selected').val(),
+                    'especialidad_id': $('#especialidad_id-field option:selected').val(),
+                    'nivel_id': $('#nivel_id-field option:selected').val(),
+                    'grado_id': $('#grado_id-field option:selected').val(),
+                    'grupo_id': $('#grupo_to-field option:selected').val(),
+                  },
                   dataType: 'json',
                   beforeSend : function(){$("#loading13").show();},
                   complete : function(){$("#loading13").hide();},
