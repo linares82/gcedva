@@ -84,6 +84,9 @@
         <div id="printeArea" class='SaltoDePagina'>
                 <h3>Lista de Documentos Para Descargar</h3>
                 {!! Form::open(array('route' => 'clientes.descargaMasivaDocs')) !!}
+                @foreach($datos['documentos_f'] as $documento)
+                    {{ Form::checkbox('documentos[]', $documento, true ) }}
+                @endforeach
             <table>
                 <tr>
                     <th>No.</th><th>Plantel</th>
@@ -112,7 +115,7 @@
                         @if($documento_recibido['total_documentos']<>0)
                         <table>
                             <thead>
-                                <th>Documento</th><th>Tiene Archivo?</th>
+                                <th>Documento</th><th>Tiene Archivo?</th><th>Extension</th>
                             </thead>
                             <tbody>
                                 @foreach($documento_recibido['documentos'] as $doc_detalle)
@@ -124,8 +127,18 @@
                                         @else
                                         NO
                                         @endif
-                                        
                                     </td>
+                                    @if(!is_null($doc_detalle['archivo']))
+                                    @php
+                                    $array = explode('.', $doc_detalle['archivo']);
+                                    @endphp
+                                        <td @if(end($array)=="pdf") bgcolor="red" @endif>
+                                            {{ end($array) }}
+                                        </td>
+                                        @else
+                                        <td></td>
+                                        @endif
+                                    
                                 </tr>
                                 @endforeach
                             </tbody>

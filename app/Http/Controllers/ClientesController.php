@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use ZipArchive;
 use DB;
 use Log;
 use Auth;
@@ -74,7 +75,8 @@ use App\Http\Requests\createCliente;
 use App\Http\Requests\updateCliente;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 class ClientesController extends Controller
 {
@@ -4567,5 +4569,120 @@ class ClientesController extends Controller
         return view('clientes.reportes.descargarDocumentosR', compact('documentos_recibidos', 'datos'));
     }
 
-    public function descargaMasivaDocs(Request $request) {}
+    public function descargaMasivaDocs(Request $request)
+    {
+        $datos = $request->all();
+        //dd($datos);
+
+
+        $reportes = array();
+        foreach ($datos['clientes'] as $cliente) {
+            // Usa rutas locales del servidor siempre que sea posible
+
+            // Lista de rutas locales de imágenes
+            $archivos = PivotDocCliente::where('cliente_id', $cliente)
+                ->whereNull('deleted_at')
+                ->whereNotNull('archivo')
+                ->whereIn('doc_alumno_id', $datos['documentos'])
+                ->get();
+            if (!$archivos->isEmpty()) {
+                $imagenes = array();
+                foreach ($archivos as $archivo) {
+                    $cadena_img = explode('/', $archivo->archivo);
+                    $inicio_url = substr($archivo->archivo, 0, 4);
+
+
+                    $imagen = explode('.', end($cadena_img));
+
+                    if ($inicio_url == "http" and end($imagen) <> "pdf") {
+                        array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . end($cadena_img)));
+                    }
+                }
+                //dd($imagenes);
+            }
+
+
+
+            $html = '<!DOCTYPE html>
+            <html lang="es">
+            <head>
+            <meta charset="UTF-8">
+            <style>
+            body { font-family: sans-serif; text-align: center; }
+            .item { margin-bottom: 20px; page-break-inside: avoid; }
+            img { max-width: 100%; height: auto; }
+            </style>
+            </head>
+            <body>';
+
+            foreach ($imagenes as $ruta) {
+                //dd($ruta);
+                //if (file_exists($ruta)) {
+                $html .= '<div class="item">
+                          <img src="' . htmlspecialchars($ruta) . '" alt="Imagen">
+                          </div>';
+                //}
+            }
+
+            $html .= '</body></html>';
+
+            $cli_nombre = Cliente::select('nombre', 'nombre2', 'ape_paterno', 'ape_materno')->find($cliente);
+            $nombre = $cli_nombre->nombre . ' ' . $cli_nombre->nombre2 . ' ' . $cli_nombre->ape_paterno . ' ' . $cli_nombre->ape_materno;
+            array_push($reportes, [$nombre => $html]);
+            //dd($html);
+            /*
+            $dompdf->loadHtml($html);
+            $dompdf->setPaper('A4', 'portrait');
+            $dompdf->render();
+
+
+            // 'Attachment' => true fuerza la descarga automática
+            $cli_nombre = Cliente::select('nombre', 'nombre2', 'ape_paterno', 'ape_materno')->find($cliente);
+            $nombre = $cli_nombre->nombre . ' ' . $cli_nombre->nombre2 . ' ' . $cli_nombre->ape_paterno . ' ' . $cli_nombre->ape_materno;
+            $dompdf->stream($cliente . "-" . $nombre . '.pdf', ['Attachment' => true]);
+            */
+        }
+
+
+        $options = new Options();
+        $options->set('isRemoteEnabled', true);
+        $options->set('chroot', __DIR__);
+        //$dompdf = new Dompdf($options);
+
+        // Crear archivo ZIP temporal
+        $zip = new ZipArchive();
+        $nombreZip = 'documentos.zip';
+        $rutaZip = sys_get_temp_dir() . '/' . uniqid() . '_' . $nombreZip;
+
+        if ($zip->open($rutaZip, ZipArchive::CREATE) !== TRUE) {
+            exit("No se pudo crear el archivo ZIP");
+        }
+        //dd($reportes);
+        foreach ($reportes as $reporte) {
+            foreach ($reporte as $nombrePdf => $html) {
+                $dompdf = new Dompdf($options);
+                $dompdf->loadHtml($html);
+                $dompdf->setPaper('A4', 'portrait');
+                $dompdf->render();
+
+                // Obtener el binario del PDF sin descargarlo aún y agregarlo al ZIP
+                $contenidoPdf = $dompdf->output();
+                $zip->addFromString($nombrePdf, $contenidoPdf);
+            }
+        }
+        $zip->close();
+
+        // Enviar cabeceras para descargar el ZIP automáticamente
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . $nombreZip . '"');
+        header('Content-Length: ' . filesize($rutaZip));
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        readfile($rutaZip);
+
+        // Eliminar el archivo temporal del servidor
+        unlink($rutaZip);
+        exit;
+    }
 }
