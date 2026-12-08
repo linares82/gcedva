@@ -419,7 +419,7 @@
                         @endif
                         @endpermission    
                         
-                        <div class="row col-md-12">
+                        <div class="row col-md-12 table-responsive">
                             @if(isset($cliente))
                             <table class="table table-condensed table-striped">
                                 <thead>

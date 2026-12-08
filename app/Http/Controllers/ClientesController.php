@@ -4596,6 +4596,8 @@ class ClientesController extends Controller
 
                     if ($inicio_url == "http" and end($imagen) <> "pdf") {
                         array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . end($cadena_img)));
+                    } elseif ($inicio_url <> "http" and end($imagen) <> "pdf") {
+                        array_push($imagenes, $archivo->image_url);
                     }
                 }
                 //dd($imagenes);
