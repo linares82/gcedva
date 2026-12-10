@@ -4577,6 +4577,7 @@ class ClientesController extends Controller
     {
         $datos = $request->all();
         //dd($datos);
+        $temps_borrar = array();
 
 
         $reportes = array();
@@ -4645,6 +4646,7 @@ class ClientesController extends Controller
                             $pagePath = $directory . '/page_' . ($index + 1) . '.jpg';
                             $page->writeImage($pagePath);
                             array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id . '/page_' . ($index + 1) . '.jpg'));
+                            array_push($temps_borrar, $pagePath);
                         }
 
                         $imagick->clear();
@@ -4689,6 +4691,7 @@ class ClientesController extends Controller
                             $pagePath = $directory . '/page_' . ($index + 1) . '.jpg';
                             $page->writeImage($pagePath);
                             array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id . '/page_' . ($index + 1) . '.jpg'));
+                            array_push($temps_borrar, $pagePath);
                         }
 
                         $imagick->clear();
@@ -4782,6 +4785,9 @@ class ClientesController extends Controller
 
         // Eliminar el archivo temporal del servidor
         unlink($rutaZip);
+        foreach ($temps_borrar as $temp) {
+            unlink($temp);
+        }
         exit;
     }
 }
