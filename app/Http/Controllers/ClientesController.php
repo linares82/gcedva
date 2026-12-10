@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use ZipArchive;
+use Imagick;
 use DB;
 use Log;
 use Auth;
@@ -4467,7 +4468,7 @@ class ClientesController extends Controller
         $planteles = $empleado->plantels->pluck('razon', 'id');
         //$stClientes=StCliente::pluck('name','id');
         $stSeguimientos = StSeguimiento::pluck('name', 'id');
-        $cmbDocs = DocAlumno::select(DB::raw('concat(name,"-",if(doc_obligatorio=1,"Obligatorio","Opcional")) as name, id'))
+        $cmbDocs = DocAlumno::select(DB::raw('concat(id,"-",name,"-",if(doc_obligatorio=1,"Obligatorio","Opcional")) as name, id'))
             ->pluck('name', 'id');
         return view('clientes.reportes.descargarDocumentos', compact('planteles', 'stSeguimientos', 'cmbDocs'))
             ->with('list', Inscripcion::getListFromAllRelationApps());
@@ -4499,7 +4500,7 @@ class ClientesController extends Controller
             ->join('inscripcions as i', 'i.cliente_id', '=', 'clientes.id')
             ->whereNotNull('clientes.matricula')
             ->where('clientes.matricula', '<>', " ")
-            ->where('clientes.plantel_id', $datos['plantel_f'])
+            ->where('i.plantel_id', $datos['plantel_f'])
             ->whereNull('i.deleted_at')
             ->where('i.especialidad_id', $datos['especialidad_id'])
             ->where('i.nivel_id', $datos['nivel_id'])
@@ -4535,6 +4536,9 @@ class ClientesController extends Controller
                 ->where('cliente_id', $cliente->id)
                 ->whereIn('da.id', $datos['documentos_f'])
                 ->count();
+            if ($cliente->id == 116155) {
+                //dd($docsPorCliente);
+            }
             if ($totalDocsPorCliente == 0) {
                 array_push($documentos_recibidos, array(
                     'cliente' => $cliente->id,
@@ -4598,14 +4602,106 @@ class ClientesController extends Controller
                         array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . end($cadena_img)));
                     } elseif ($inicio_url <> "http" and end($imagen) <> "pdf") {
                         array_push($imagenes, $archivo->image_url);
+                    } elseif ($inicio_url <> "http" and end($imagen) == "pdf") {
+                        //Disco en Digital ocean
+                        $disk = Storage::disk('do_doc_alumnos');
+                        //Archivo temporal q se crea con la descarga del pdf de DO
+                        $tmpPdfPath = sys_get_temp_dir() . '/' . Str::uuid() . '.pdf';
+
+
+                        //$tempFile = tempnam(sys_get_temp_dir(), 'imgk_');
+
+                        $tmpImgPath = sys_get_temp_dir() . '/';
+
+                        //$pdfFullPath = $archivo->image_url_pdf . "/" . end($cadena_img);
+                        //file_put_contents($tmpPdfPath, $disk->get($pdfFullPath));
+
+
+                        //dd($tempFile);
+                        // Descargar y guardar en /tmp
+                        //file_put_contents($tempFile, file_get_contents($pdfFullPath));
+                        $spacesPdfPath = $archivo->cliente_id . "/" . end($cadena_img);
+                        //dd($spacesPdfPath);
+                        //$exists = $disk->exists($spacesPdfPath);
+                        //dd($exists);
+                        file_put_contents($tmpPdfPath, $disk->get($spacesPdfPath));
+                        //dd($tmpPdfPath);
+                        $outputFullPath = public_path("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id);
+
+                        $directory = $outputFullPath;
+
+
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+
+                        $imagick = new Imagick();
+                        //dd($tmpPdfPath);
+                        $imagick->readImage($tmpPdfPath);
+                        //$imagick->setImageCompressionQuality(50);
+                        $imagick->setImageFormat('jpg');
+
+                        foreach ($imagick as $index => $page) {
+                            $pagePath = $directory . '/page_' . ($index + 1) . '.jpg';
+                            $page->writeImage($pagePath);
+                            array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id . '/page_' . ($index + 1) . '.jpg'));
+                        }
+
+                        $imagick->clear();
+                        $imagick->destroy();
+                        // Eliminar el archivo temporal siempre al terminar
+
+                        if (file_exists($tmpPdfPath)) {
+                            unlink($tmpPdfPath);
+                        }
+                        /*
+                        $items = scandir($outputFullPath);
+                        if ($items === false) {
+                        } else {
+                            foreach ($items as $item) {
+                                if ($item === '.' || $item === '..') {
+                                    continue;
+                                }
+
+                                $ruta = $outputFullPath . DIRECTORY_SEPARATOR . $item;
+                                unlink($ruta);
+                            }
+                        }*/
+                    } elseif ($inicio_url == "http" and end($imagen) == "pdf") {
+
+                        $pdfFullPath = public_path("imagenes/clientes/" . $archivo->cliente_id . "/" . end($cadena_img));
+                        $outputFullPath = public_path("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id);
+                        //dd($outputFullPath);
+                        $directory = $outputFullPath;
+                        //dd($directory);
+
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+
+                        $imagick = new Imagick();
+                        //$imagick->setResolution(200, 200);
+                        $imagick->readImage($pdfFullPath);
+                        //$imagick->setImageCompressionQuality(50);
+                        $imagick->setImageFormat('jpg');
+
+                        foreach ($imagick as $index => $page) {
+                            $pagePath = $directory . '/page_' . ($index + 1) . '.jpg';
+                            $page->writeImage($pagePath);
+                            array_push($imagenes, asset("imagenes/clientes/" . $archivo->cliente_id . "/" . $archivo->doc_alumno_id . '/page_' . ($index + 1) . '.jpg'));
+                        }
+
+                        $imagick->clear();
+                        $imagick->destroy();
                     }
                 }
+
                 //dd($imagenes);
             }
 
 
-
-            $html = '<!DOCTYPE html>
+            if (isset($imagenes)) {
+                $html = '<!DOCTYPE html>
             <html lang="es">
             <head>
             <meta charset="UTF-8">
@@ -4617,22 +4713,22 @@ class ClientesController extends Controller
             </head>
             <body>';
 
-            foreach ($imagenes as $ruta) {
-                //dd($ruta);
-                //if (file_exists($ruta)) {
-                $html .= '<div class="item">
+                foreach ($imagenes as $ruta) {
+                    //dd($ruta);
+                    //if (file_exists($ruta)) {
+                    $html .= '<div class="item">
                           <img src="' . htmlspecialchars($ruta) . '" alt="Imagen">
                           </div>';
-                //}
-            }
+                    //}
+                }
 
-            $html .= '</body></html>';
+                $html .= '</body></html>';
 
-            $cli_nombre = Cliente::select('nombre', 'nombre2', 'ape_paterno', 'ape_materno')->find($cliente);
-            $nombre = $cli_nombre->nombre . ' ' . $cli_nombre->nombre2 . ' ' . $cli_nombre->ape_paterno . ' ' . $cli_nombre->ape_materno;
-            array_push($reportes, [$nombre => $html]);
-            //dd($html);
-            /*
+                $cli_nombre = Cliente::select('nombre', 'nombre2', 'ape_paterno', 'ape_materno')->find($cliente);
+                $nombre = $cliente . "-" . $cli_nombre->nombre . ' ' . $cli_nombre->nombre2 . ' ' . $cli_nombre->ape_paterno . ' ' . $cli_nombre->ape_materno . ".pdf";
+                array_push($reportes, [$nombre => $html]);
+                //dd($html);
+                /*
             $dompdf->loadHtml($html);
             $dompdf->setPaper('A4', 'portrait');
             $dompdf->render();
@@ -4643,6 +4739,7 @@ class ClientesController extends Controller
             $nombre = $cli_nombre->nombre . ' ' . $cli_nombre->nombre2 . ' ' . $cli_nombre->ape_paterno . ' ' . $cli_nombre->ape_materno;
             $dompdf->stream($cliente . "-" . $nombre . '.pdf', ['Attachment' => true]);
             */
+            }
         }
 
 

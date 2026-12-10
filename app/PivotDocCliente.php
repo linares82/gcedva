@@ -47,6 +47,11 @@ class PivotDocCliente extends Model
 		return UploadService::urlFile($this->cliente_id . "/" . $this->archivo, "do_doc_alumnos");
 	}
 
+	public function getImageUrlPdfAttribute()
+	{
+		return UploadService::urlFile($this->cliente_id, "do_doc_alumnos");
+	}
+
 
 	protected $dates = ['deleted_at'];
 }
