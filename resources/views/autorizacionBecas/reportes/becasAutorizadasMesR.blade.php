@@ -75,7 +75,9 @@
                         <th>Inicio</th>
                         <th>Fin</th>
                         <th>Creado en</th>
-                        <th>U. Actualizacion en</th>
+                        <th>Alta</th>
+                        <th>U. Modificacion en</th>
+                        <th>U. Modificacion</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -98,7 +100,9 @@
                         <td>{{$r['inicio']}}</td>
                         <td>{{$r['fin']}}</td>
                         <td>{{$r->created_at->format('Y-m-d')}}</td>
+                        <td>{{$r['usu_alta']}}</td>
                         <td>{{$r->updated_at->format('Y-m-d')}}</td>
+                        <td>{{$r['usu_mod']}}</td>
                     </tr>
                     @endforeach
                 </tbody>

@@ -506,12 +506,16 @@ class AutorizacionBecasController extends Controller
 			'l.id as lectivo_id',
 			'l.name as lectivo',
 			'l.inicio',
+			'ua.name as usu_alta',
 			'l.fin',
+			'um.name as usu_mod',
 			'st.name as estatus'
 		)
 			->join('clientes as c', 'c.id', '=', 'autorizacion_becas.cliente_id')
 			->join('plantels as p', 'p.id', '=', 'c.plantel_id')
 			->join('st_becas as st', 'st.id', '=', 'autorizacion_becas.st_beca_id')
+			->join('users as ua', 'ua.id', 'autorizacion_becas.usu_alta_id')
+			->join('users as um', 'um.id', 'autorizacion_becas.usu_alta_id')
 			->leftJoin('lectivos as l', 'l.id', '=', 'autorizacion_becas.lectivo_id')
 			->whereNull('autorizacion_becas.deleted_at')
 			->whereDate('autorizacion_becas.created_at', '>=', $datos['fecha_f'] . ' 00:00:00')
