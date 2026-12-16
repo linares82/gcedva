@@ -310,7 +310,7 @@
             //var $example = $("#especialidad_id-field").select2();
             var a = $('#frm_academica').serialize();
             $.ajax({
-                url: '{{ route('grupos.getCmbGrupoXCombinacion') }}', //antes era grupos.getCmbGrupo
+                url: '{{ route('grupos.getCmbGrupo') }}', //antes era grupos.getCmbGrupo
                 type: 'GET',
                 data: {
                     //"plantel_f=" + $('#plantel_f-field option:selected').val() + "&grupo_id=" + $('#grupo_to-field option:selected').val() + "",

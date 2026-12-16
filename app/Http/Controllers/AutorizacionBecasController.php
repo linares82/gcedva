@@ -478,4 +478,49 @@ class AutorizacionBecasController extends Controller
 		//dd($registros->toArray());
 		return view('autorizacionBecas.reportes.becasAutorizadasMesR', compact('registros', 'resultados'));
 	}
+
+	public function becasMes()
+	{
+		return view('autorizacionBecas.reportes.becasMes');
+	}
+
+	public function becasMesR(Request $request)
+	{
+		$datos = $request->all();
+		//dd($datos);
+		$registros_aux = AutorizacionBeca::query();
+
+		$registros_aux->select(
+			'p.razon as plantel',
+			'c.matricula',
+			'c.id as cliente_id',
+			'c.nombre',
+			'c.nombre2',
+			'c.ape_paterno',
+			'c.ape_materno',
+			'autorizacion_becas.solicitud',
+			'autorizacion_becas.id as autorizacion_beca_id',
+			'autorizacion_becas.created_at',
+			'autorizacion_becas.updated_at',
+			'autorizacion_becas.monto_mensualidad as porcentaje',
+			'l.id as lectivo_id',
+			'l.name as lectivo',
+			'l.inicio',
+			'l.fin',
+			'st.name as estatus'
+		)
+			->join('clientes as c', 'c.id', '=', 'autorizacion_becas.cliente_id')
+			->join('plantels as p', 'p.id', '=', 'c.plantel_id')
+			->join('st_becas as st', 'st.id', '=', 'autorizacion_becas.st_beca_id')
+			->leftJoin('lectivos as l', 'l.id', '=', 'autorizacion_becas.lectivo_id')
+			->whereNull('autorizacion_becas.deleted_at')
+			->whereDate('autorizacion_becas.created_at', '>=', $datos['fecha_f'] . ' 00:00:00')
+			->whereDate('autorizacion_becas.created_at', '<=', $datos['fecha_t'] . ' 23:59:59')
+			->orderBy('autorizacion_becas.id', 'asc');
+
+		$registros = $registros_aux->get();
+
+		//dd($registros->toArray());
+		return view('autorizacionBecas.reportes.becasAutorizadasMesR', compact('registros', 'datos'));
+	}
 }

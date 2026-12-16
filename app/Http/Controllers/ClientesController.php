@@ -4504,7 +4504,7 @@ class ClientesController extends Controller
             ->whereNull('i.deleted_at')
             ->where('i.especialidad_id', $datos['especialidad_id'])
             ->where('i.nivel_id', $datos['nivel_id'])
-            ->where('i.grado_id', $datos['grado_id'])
+            //->where('i.grado_id', $datos['grado_id'])
             ->where('i.lectivo_id', $datos['lectivo_id'])
             ->where('i.grupo_id', $datos['grupo_id'])
             ->groupBy(
@@ -4682,7 +4682,7 @@ class ClientesController extends Controller
                         }
 
                         $imagick = new Imagick();
-                        //$imagick->setResolution(200, 200);
+                        $imagick->setResolution(120, 120);
                         $imagick->readImage($pdfFullPath);
                         //$imagick->setImageCompressionQuality(50);
                         $imagick->setImageFormat('jpg');
