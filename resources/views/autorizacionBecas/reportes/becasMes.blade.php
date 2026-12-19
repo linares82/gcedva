@@ -22,7 +22,14 @@
         <div class="col-md-12">
 
             {!! Form::open(array('route' => 'autorizacionBecas.becasMesR', 'id'=>'frm_reporte')) !!}
-
+                <div class="form-group col-md-6 @if($errors->has('plantel_f')) has-error @endif">
+                    <label for="plantel_f-field">Plantel de:</label>
+                    {!! Form::select("plantel_f", $planteles, null, array("class" => "form-control select_seguridad", "id" => "plantel_f-field")) !!}
+                    <div id='loading_plantel' style='display: none'><img src="{{ asset('images/ajax-loader.gif') }}" title="Enviando" /></div> 
+                    @if($errors->has("plantel_f"))
+                    <span class="help-block">{{ $errors->first("plantel_f") }}</span>
+                    @endif
+                </div>
                 <div class="form-group col-md-6 @if($errors->has('fecha_f')) has-error @endif">
                     <label for="fecha_f-field">Fecha Creacion:</label>
                     {!! Form::text("fecha_f", null, array("class" => "form-control input-sm fecha", "id" => "fecha_f-field")) !!}

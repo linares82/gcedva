@@ -481,7 +481,8 @@ class AutorizacionBecasController extends Controller
 
 	public function becasMes()
 	{
-		return view('autorizacionBecas.reportes.becasMes');
+		$planteles = Empleado::where('user_id', '=', Auth::user()->id)->where('st_empleado_id', '<>', 3)->first()->plantels->pluck('razon', 'id');
+		return view('autorizacionBecas.reportes.becasMes', compact('planteles'));
 	}
 
 	public function becasMesR(Request $request)
@@ -518,6 +519,7 @@ class AutorizacionBecasController extends Controller
 			->join('users as um', 'um.id', 'autorizacion_becas.usu_alta_id')
 			->leftJoin('lectivos as l', 'l.id', '=', 'autorizacion_becas.lectivo_id')
 			->whereNull('autorizacion_becas.deleted_at')
+			->where('p.id', $datos['plantel_f'])
 			->whereDate('autorizacion_becas.created_at', '>=', $datos['fecha_f'] . ' 00:00:00')
 			->whereDate('autorizacion_becas.created_at', '<=', $datos['fecha_t'] . ' 23:59:59')
 			->orderBy('autorizacion_becas.id', 'asc');
