@@ -630,7 +630,16 @@
                             <span class="help-block">{{ $errors->first('bnd_trabaja') }}</span>
                         @endif
                     </div>
-
+                    <div class="form-group col-md-3 @if ($errors->has('cajas_abiertas_permitidas')) has-error @endif">
+                        <label for="cajas_abiertas_permitidas-field">Cantidad de Cajas abiertas Permitidas</label>
+                        {!! Form::text('cajas_abiertas_permitidas', null, [
+                            'class' => 'form-control input-sm',
+                            'id' => 'cajas_abiertas_permitidas-field',
+                        ]) !!}
+                        @if ($errors->has('cajas_abiertas_permitidas'))
+                            <span class="help-block">{{ $errors->first('cajas_abiertas_permitidas') }}</span>
+                        @endif
+                    </div>
                 </fieldset>
                 <div class="box box-default">
                     <div class="box-header">

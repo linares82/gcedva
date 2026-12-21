@@ -23,9 +23,12 @@
     ?>
     
     <div class="alert alert-error">
-        Tickets con estatus Invalido: 
+        Tickets con estatus Invalido: <br/>
         @foreach($ids as $id)
-        {{ $id['consecutivo'] }} en {{ $id['razon'] }} con cliente {{ $id['cliente_id'] }} <br/>
+        <a onclick="$('#consecutivo-field').val({{$id['consecutivo']}});$('#cliente_caja-field').val({{$id['cliente_id']}});$('#form-buscarVenta').submit();" >
+            {{ $id['consecutivo'] }} en {{ $id['razon'] }} con cliente {{ $id['cliente_id'] }} creado por {{$id['creado_por']}}
+        </a>
+        <br/>
         @endforeach
     </div>
 @endif

@@ -97,12 +97,13 @@ class CajasController extends Controller
 
 
         //dd($input);
-        $cliente = Cliente::find($input['cliente_id']);
+        $cliente = Cliente::select('id', 'plantel_id')->with('plantel')->find($input['cliente_id']);
 
-        $caja = Caja::select('cajas.id', 'cajas.consecutivo', 'p.razon', 'cajas.cliente_id', 'pag.bnd_referenciado')
+        $caja = Caja::select('cajas.id', 'cajas.consecutivo', 'p.razon', 'cajas.cliente_id', 'pag.bnd_referenciado', 'ua.name as creado_por')
             ->where('st_caja_id', 0)
             ->leftJoin('pagos as pag', 'pag.caja_id', '=', 'cajas.id')
             ->join('plantels as p', 'p.id', '=', 'cajas.plantel_id')
+            ->join('users as ua', 'ua.id', 'cajas.usu_alta_id')
             ->where('plantel_id', $cliente->plantel_id)
             ->get();
         $caja_filtrada = $caja->whereIn('bnd_referenciado', [NULL, 0]);
@@ -129,10 +130,10 @@ class CajasController extends Controller
             ->get();
 
 
-
+        $cantidad_cajas_abiertas_permitidas = $cliente->plantel->cajas_abiertas_permitidas;
 
         //dd($caja);
-        if (count($caja_filtrada) > 0 and $caja_pagada == 0) {
+        if (count($caja_filtrada) == $cantidad_cajas_abiertas_permitidas and $caja_pagada == 0) {
             $ids_invalidos = $caja_filtrada->toArray();
             /*Caja::select('cajas.consecutivo', 'p.razon', 'cajas.cliente_id', 'pag.bnd_referenciado')
                 ->join('plantels as p', 'p.id', '=', 'cajas.plantel_id')
